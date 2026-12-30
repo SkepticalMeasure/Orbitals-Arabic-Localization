@@ -1,0 +1,2 @@
+# pageshot.sh <query> <out.png> <w> <h>
+"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="G:\\AI\\projects\\OrbitalsArabic\\work\\edgeprof$3$1" --window-size=$3,$4 --virtual-time-budget=5000 --screenshot="G:\\AI\\projects\\OrbitalsArabic\\work\\$2" "file:///G:/AI/projects/OrbitalsArabic/docs/menu_font_variants.html?s=$1" >/dev/null 2>&1
