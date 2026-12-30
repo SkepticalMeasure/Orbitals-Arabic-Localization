@@ -45,5 +45,93 @@ fi
 t "missing folder" $(run Install "$T/nothing") 2
 cp -r "$1" "$T/broken"; printf x >> "$T/broken/files/Orbitals-Switch2_P.ucas"; R0=$REL; REL=$(cygpath -w "$T/broken"); mk dmg; b=$(snap "$T/dmg")
 t "damaged download refused" $(run Install "$T/dmg") 5; t "damaged: nothing changed" "$(snap "$T/dmg")" "$b"; REL=$R0
+
+# ---- Loose RomFS tests (pre-pack ORBIT folder)
+mkloose(){ d="$T/$1"; mkdir -p "$d/Orbitals/Content/Paks"; cp "$G" "$d/Orbitals/Content/Paks/"; }
+mkloose loose_ok; a=$(snap "$T/loose_ok")
+t "loose: install" $(run Install "$T/loose_ok") 0
+t "loose: three files, same hashes" "$(cd "$T/loose_ok/Orbitals/Content/Paks" && sha256sum Orbitals-Switch2_P.* | sort)" "$(cd "$1/files" && sha256sum * | sort)"
+t "loose: uninstall" $(run Uninstall "$T/loose_ok") 0
+t "loose: folder identical to before" "$(snap "$T/loose_ok")" "$a"
+mkloose loose_bad; printf x >> "$T/loose_bad/Orbitals/Content/Paks/Orbitals-Switch2.utoc"
+t "loose: wrong game version refused" $(run Install "$T/loose_bad") 4
+
+# ---- Synthetic STS78721/ORBIT tests
+mkorbit(){
+  local d="$T/$1"
+  mkdir -p "$d/romfs_packed" "$d/tools" "$d/work/generated/orbitals105" "$d/work/build/orbitals105" "$d/runtime" "$d/profile"
+  python -B -X utf8 - "$G" "$d" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+g, d = Path(sys.argv[1]), Path(sys.argv[2])
+raw = g.read_bytes()
+(d / 'romfs_packed/romfs.bin').write_bytes(raw)
+idx = {
+    'status': 'pass',
+    'romfs_size': len(raw),
+    'romfs_sha256': hashlib.sha256(raw).hexdigest(),
+    'files': [{'path': 'Orbitals/Content/Paks/Orbitals-Switch2.utoc', 'offset': 0, 'size': len(raw)}],
+}
+(d / 'romfs_packed/index.json').write_text(json.dumps(idx, indent=2) + '\n', encoding='utf-8')
+(d / 'orbitals.exe').write_bytes(b'ORIG_EXE')
+(d / 'romfs-index.bin').write_bytes(b'ORIG_IDX')
+(d / 'runtime/liborbitalsrt.a').write_bytes(b'STUB_RT')
+(d / 'work/generated/orbitals105/layout.json').write_text('{}', encoding='utf-8')
+(d / 'work/build/orbitals105/.orbitals_runtime_stamp').write_text('stamp1|exe:8\n', encoding='utf-8')
+(d / 'tools/build_game.py').write_text(
+    "import argparse, pathlib\n"
+    "ap=argparse.ArgumentParser()\n"
+    "ap.add_argument('--out', required=True)\n"
+    "a,_=ap.parse_known_args()\n"
+    "o=pathlib.Path(a.out); o.mkdir(parents=True, exist_ok=True)\n"
+    "(o/'orbitals.exe').write_bytes(b'REBUILT_EXE_DATA')\n"
+    "(o/'romfs-index.bin').write_bytes(b'REBUILT_IDX')\n",
+    encoding='utf-8',
+)
+PY
+}
+mkorbit orbit_ok; ob_sz=$(stat -c%s "$T/orbit_ok/romfs_packed/romfs.bin"); ob_snap=$(snap "$T/orbit_ok")
+t "orbit: install + relink" $(run Install "$T/orbit_ok") 0
+t "orbit: slices match + stamp updated" "$(python -B -X utf8 - "$T/orbit_ok" "$1" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+d, r = Path(sys.argv[1]), Path(sys.argv[2])
+idx = json.loads((d / 'romfs_packed/index.json').read_text(encoding='utf-8'))
+man = json.loads((r / 'manifest.json').read_text(encoding='utf-8'))
+rb = (d / 'romfs_packed/romfs.bin').read_bytes()
+ok = True
+for n, want in man['files'].items():
+    e = next(x for x in idx['files'] if x['path'] == 'Orbitals/Content/Paks/' + n)
+    got = hashlib.sha256(rb[e['offset']:e['offset']+e['size']]).hexdigest()
+    ok = ok and (got == want)
+stamp = (d / 'work/build/orbitals105/.orbitals_runtime_stamp').read_text(encoding='utf-8').strip()
+exe_sz = (d / 'orbitals.exe').stat().st_size
+print('OK' if (ok and stamp == f'stamp1|exe:{exe_sz}') else f'BAD ok={ok} stamp={stamp} exe={exe_sz}')
+PY
+)" "OK"
+sz1=$(stat -c%s "$T/orbit_ok/romfs_packed/romfs.bin")
+t "orbit: reinstall does not bloat romfs.bin" "$(run Install "$T/orbit_ok") $(stat -c%s "$T/orbit_ok/romfs_packed/romfs.bin")" "0 $sz1"
+t "orbit: uninstall" $(run Uninstall "$T/orbit_ok") 0
+t "orbit: romfs.bin + exe + index restored" "$(stat -c%s "$T/orbit_ok/romfs_packed/romfs.bin") $(cat "$T/orbit_ok/orbitals.exe") $(cat "$T/orbit_ok/romfs-index.bin")" "$ob_sz ORIG_EXE ORIG_IDX"
+mkorbit orbit_bad
+python -B -X utf8 -c "p=r'$(cygpath -w "$T/orbit_bad/romfs_packed/romfs.bin")'; f=open(p,'r+b'); b=f.read(1); f.seek(0); f.write(bytes([b[0]^0xff])); f.close()"
+t "orbit: wrong game version refused" $(run Install "$T/orbit_bad") 4
+mkorbit orbit_conf
+python -B -X utf8 - "$T/orbit_conf" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+d = Path(sys.argv[1])
+p = d / 'romfs_packed/romfs.bin'
+b = p.read_bytes() + b'OTHERMOD'
+p.write_bytes(b)
+idx = json.loads((d / 'romfs_packed/index.json').read_text(encoding='utf-8'))
+idx['romfs_size'] = len(b)
+idx['files'].append({'path': 'Orbitals/Content/Paks/Orbitals-Switch2_P.pak', 'offset': len(b)-8, 'size': 8})
+(d / 'romfs_packed/index.json').write_text(json.dumps(idx, indent=2) + '\n', encoding='utf-8')
+PY
+t "orbit: conflict refused" $(run Install "$T/orbit_conf") 6
+mkorbit orbit_notool; rm -f "$T/orbit_notool/tools/build_game.py"
+t "orbit: missing toolchain refused" $(run Install "$T/orbit_notool") 9
+
 echo "passed $ok failed $bad"
 exit "$bad"

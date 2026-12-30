@@ -28,7 +28,7 @@ Screens were checked on builds of the same day; the last two rebuilds changed te
 ## Other checks
 - Frame rate, same scene, two runs each: unmodded 53.8 / 53.1, Arabic 52.7 / 52.1 fps.
 - Every source text hash in the 2873 entries matches the game; key hash code checked on 3608 known keys.
-- Installer: 17/17 (`tools/test_installer.sh Orbitals-Arabic-1.0`). Original game paks and saves: hashes unchanged.
+- Installer: **30/30** (`tools/test_installer.sh Orbitals-Arabic-1.0`: 17 Liftoff + 5 loose `romfs/` + 8 synthetic `STS78721/ORBIT`). `Orbitals-Arabic-1.0-Setup.exe --extract-only` verified 17/17 files byte-identical. Original game paks and saves: hashes unchanged.
 - GUI installer (`installer/gui.ps1` + `Orbitals-Arabic-Installer.bat`): restyled to match in-game menus (bundled **Changa** 600/800, slanted `#B22F35` crimson header, glowing ice-blue `#86C6F8` selected buttons, frosted cards over procedural starry nebula background); preflight states verified automatically (`ready`, `installed`, `ready` after uninstall, `conflict`, `wrong_version` → `PREFLIGHT_ALL_PASS`); rendered WPF screenshots visually inspected at 144 DPI in Arabic RTL, English LTR, success, and error states.
 
 ## Not tested

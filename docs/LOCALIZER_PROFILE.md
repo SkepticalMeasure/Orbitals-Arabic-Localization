@@ -2,7 +2,7 @@
 
 | Decision | Choice | Decided by / date |
 |---|---|---|
-| Game / version / platform | Orbitals 1.1.2 (Switch 2), run on PC through OrbitalsPCRecomp 0.2.1, owner's copy | Owner |
+| Game / version / platform | Orbitals 1.0.5 (UE ProjectVersion 1.1.2.0, Switch 2), run on PC via Liftoff (OrbitalsPCRecomp) or SteelTemple ORBIT, owner's copy | Owner |
 | Goal | Full Arabic text (dialogue, menus, objectives, minigames) with right-to-left layout | Owner, 2026-12 |
 | Register | Clear Modern Standard Arabic; each character keeps a voice | translations/STYLE.md |
 | Names | Transliterated | translations/GLOSSARY.tsv |
@@ -14,4 +14,4 @@
 | Fonts and licence | Changa (800/600) & Scheherazade New Bold — SIL OFL 1.1 | 2026-12 |
 | Direction | Opt-in per widget. Menus, dialogue names and objectives mirror; crosshairs, meters, button sequences, consoles, maps, minigame fields and split screen do not | 2026-12 |
 | Credit line | not decided | Owner |
-| Release channel | GitHub Releases (`Orbitals-Arabic-1.0.zip`, Draft v1.0) | Owner, 2026-12-30 |
+| Release channel | GitHub Releases (`Orbitals-Arabic-1.0-Setup.exe` + `Orbitals-Arabic-1.0.zip`, `v1.0`) | Owner, 2026-12-30 |

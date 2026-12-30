@@ -40,7 +40,7 @@ def main():
     for name in names:
         shutil.copy2(src / name, files_out / name)
 
-    for name in ('core.ps1', 'gui.ps1', 'Orbitals-Arabic-Installer.bat', 'Install-Arabic.bat', 'Uninstall-Arabic.bat', 'README_AR.txt', 'README_EN.txt'):
+    for name in ('core.ps1', 'gui.ps1', 'orbit_patch.py', 'Orbitals-Arabic-Installer.bat', 'Install-Arabic.bat', 'Uninstall-Arabic.bat', 'README_AR.txt', 'README_EN.txt'):
         shutil.copy2(INSTALLER_DIR / name, out / name)
 
     assets_src = INSTALLER_DIR / 'assets'
@@ -67,7 +67,7 @@ def main():
     manifest = {
         'name': 'Orbitals Arabic',
         'version': ver,
-        'game': '1.1.2',
+        'game': '1.0.5',
         'game_utoc': utoc_hash,
         'files': {name: sha256_file(files_out / name) for name in names},
     }

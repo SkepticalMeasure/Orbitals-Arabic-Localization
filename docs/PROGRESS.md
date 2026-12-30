@@ -1,9 +1,9 @@
 # Orbitals Arabic: progress and technical findings (2026-12-30)
-Target: Orbitals 1.1.2 (Switch 2, UE5) running in OrbitalsPCRecomp 0.2.1.
+Target: Orbitals 1.0.5 (UE ProjectVersion 1.1.2.0, Switch 2, UE5) running in Liftoff (OrbitalsPCRecomp) or SteelTemple ORBIT.
 
 ## Proven in the game
 - Text: `Orbitals/Content/Localization/Game/ar-DZ/Game.locres` (2,873 entries + 36 injected orphan entries, v3).
-- Patch = 3 files in `romfs_overlay/Orbitals/Content/Paks/`: `Orbitals-Switch2_P.pak` (text & fonts), `.utoc` + `.ucas` (IoStore overrides).
+- Patch = 3 files in `Orbitals_data/romfs/Orbitals/Content/Paks/` (Liftoff) or appended to `romfs_packed/romfs.bin` + local relink (SteelTemple ORBIT): `Orbitals-Switch2_P.pak` (text & fonts), `.utoc` + `.ucas` (IoStore overrides).
   A `_P.pak` WITHOUT its `.utoc/.ucas` is opened but ignored by the game.
 - Font: every main UI font falls back to `/Engine/EngineFonts/Faces/DroidSansFallback` (inline TTF, max 3,939,852 bytes,
   same-size replacement, zero padded).

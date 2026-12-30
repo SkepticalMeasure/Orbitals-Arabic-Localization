@@ -20,7 +20,7 @@ if (Test-Path -LiteralPath $ManifestPath) {
     $Manifest = Get-Content -LiteralPath $ManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 }
 $ModVersion = if ($Manifest -and $Manifest.version) { [string]$Manifest.version } else { '1.0' }
-$TargetGame = if ($Manifest -and $Manifest.game) { [string]$Manifest.game } else { '1.1.2' }
+$TargetGame = if ($Manifest -and $Manifest.game) { [string]$Manifest.game } else { '1.0.5' }
 
 function Get-FileSha256([string]$Path) {
     $sha = [Security.Cryptography.SHA256]::Create()
@@ -33,14 +33,53 @@ function Get-FileSha256([string]$Path) {
     }
 }
 
-function Test-GameDir([string]$Dir) {
+function Get-SliceSha256([string]$Path, [long]$Offset, [long]$Size) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    $fs = [IO.File]::OpenRead($Path)
+    try {
+        $fs.Seek($Offset, [IO.SeekOrigin]::Begin) | Out-Null
+        $buf = New-Object byte[] (4 * 1024 * 1024)
+        $rem = $Size
+        while ($rem -gt 0) {
+            $want = [int][Math]::Min($buf.Length, $rem)
+            $got = $fs.Read($buf, 0, $want)
+            if ($got -le 0) { throw "Unexpected EOF reading $Path" }
+            $sha.TransformBlock($buf, 0, $got, $buf, 0) | Out-Null
+            $rem -= $got
+        }
+        $sha.TransformFinalBlock($buf, 0, 0) | Out-Null
+        return (($sha.Hash | ForEach-Object { $_.ToString('x2') }) -join '')
+    } finally {
+        $fs.Dispose()
+        $sha.Dispose()
+    }
+}
+
+function Test-LiftoffDir([string]$Dir) {
     if ([string]::IsNullOrWhiteSpace($Dir)) { return $false }
     try {
         return (Test-Path -LiteralPath (Join-Path $Dir "Orbitals_data\romfs\$Rel\Orbitals-Switch2.utoc"))
     } catch { return $false }
 }
 
-function Resolve-GameDir([string]$Dir) {
+function Test-OrbitDir([string]$Dir) {
+    if ([string]::IsNullOrWhiteSpace($Dir)) { return $false }
+    try {
+        $packed = Join-Path $Dir 'romfs_packed'
+        $hasPacked = (Test-Path -LiteralPath (Join-Path $packed 'romfs.bin')) -and (Test-Path -LiteralPath (Join-Path $packed 'index.json'))
+        $hasApp = (Test-Path -LiteralPath (Join-Path $Dir 'orbitals.exe')) -or (Test-Path -LiteralPath (Join-Path $Dir 'tools\build_game.py'))
+        return ($hasPacked -and $hasApp)
+    } catch { return $false }
+}
+
+function Test-LooseDir([string]$Dir) {
+    if ([string]::IsNullOrWhiteSpace($Dir)) { return $false }
+    try {
+        return (Test-Path -LiteralPath (Join-Path $Dir "$Rel\Orbitals-Switch2.utoc"))
+    } catch { return $false }
+}
+
+function Resolve-TargetInfo([string]$Dir) {
     if ([string]::IsNullOrWhiteSpace($Dir)) { return $null }
     $clean = $Dir.Trim().Trim('"')
     if (-not $clean) { return $null }
@@ -48,10 +87,18 @@ function Resolve-GameDir([string]$Dir) {
     $parent = Split-Path -Parent $clean
     if ($parent) { $candidates += $parent }
     foreach ($c in $candidates) {
-        if (Test-GameDir $c) {
-            return (Resolve-Path -LiteralPath $c).ProviderPath
-        }
+        if (Test-LiftoffDir $c) { return @{ Port = 'liftoff'; Root = (Resolve-Path -LiteralPath $c).ProviderPath } }
+        if (Test-OrbitDir $c) { return @{ Port = 'orbit'; Root = (Resolve-Path -LiteralPath $c).ProviderPath } }
     }
+    foreach ($c in $candidates) {
+        if (Test-LooseDir $c) { return @{ Port = 'loose'; Root = (Resolve-Path -LiteralPath $c).ProviderPath } }
+    }
+    return $null
+}
+
+function Resolve-GameDir([string]$Dir) {
+    $t = Resolve-TargetInfo $Dir
+    if ($t) { return $t.Root }
     return $null
 }
 
@@ -66,11 +113,20 @@ function Find-InitialGameDir([string]$ArgGame) {
         if ($r) { return $r }
     }
     foreach ($drive in @('C', 'D', 'E', 'F', 'G')) {
-        $root = "${drive}:\Games\Orbitals"
-        if (-not (Test-Path -LiteralPath $root)) { continue }
-        $r = Resolve-GameDir $root
-        if ($r) { return $r }
-        foreach ($sub in (Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue)) {
+        foreach ($baseName in @('Games\Orbitals', 'Games\SteelTemple Orbitals', 'Games\ORBIT')) {
+            $root = "${drive}:\$baseName"
+            if (-not (Test-Path -LiteralPath $root)) { continue }
+            $r = Resolve-GameDir $root
+            if ($r) { return $r }
+            foreach ($sub in (Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue)) {
+                $r = Resolve-GameDir $sub.FullName
+                if ($r) { return $r }
+            }
+        }
+    }
+    foreach ($la in @($env:LOCALAPPDATA)) {
+        if (-not $la) { continue }
+        foreach ($sub in (Get-ChildItem -LiteralPath $la -Directory -Filter 'SteelTemple*' -ErrorAction SilentlyContinue)) {
             $r = Resolve-GameDir $sub.FullName
             if ($r) { return $r }
         }
@@ -133,17 +189,87 @@ function Inspect-GameFolder([string]$InputDir, [switch]$SkipModHash) {
         return $res
     }
 
-    $g = Resolve-GameDir $InputDir
-    if (-not $g) {
+    $tInfo = Resolve-TargetInfo $InputDir
+    if (-not $tInfo) {
         $res.State = 'not_found'
-        $res.DetailAr = 'لم يعثر على ملفات اللعبة (Orbitals_data\romfs) في هذا المجلد.'
-        $res.DetailEn = 'Orbitals game files (Orbitals_data\romfs) were not found in this folder.'
+        $res.DetailAr = 'لم يُعثر على مجلد Liftoff أو ORBIT أو romfs في هذا المسار.'
+        $res.DetailEn = 'No Liftoff, ORBIT, or loose romfs folder was found at this path.'
         return $res
     }
+    $g = $tInfo.Root
+    $port = $tInfo.Port
+    $portLabel = switch ($port) { 'liftoff' { 'Liftoff' } 'orbit' { 'SteelTemple ORBIT' } default { 'RomFS' } }
     $res.GameDir = $g
+    $res.Port = $port
 
-    $data = Join-Path $g 'Orbitals_data'
-    $dst = Join-Path $data "romfs\$Rel"
+    if ($port -eq 'orbit') {
+        $rec = Join-Path $g 'arabic_mod.json'
+        $old = $null
+        if (Test-Path -LiteralPath $rec) {
+            try {
+                $old = Get-Content -LiteralPath $rec -Raw -Encoding UTF8 | ConvertFrom-Json
+                $res.HasRecord = $true
+                $res.InstalledVersion = [string]$old.version
+                $res.CanUninstall = $true
+            } catch { $old = $null }
+        }
+        if (Test-GameRunning $g) {
+            $res.State = 'running'
+            $res.DetailAr = 'اللعبة مفتوحة حاليًا. أغلقها ثم اضغط «تحديث».'
+            $res.DetailEn = 'Orbitals is currently running. Close it and click Refresh.'
+            $res.CanUninstall = $false
+            return $res
+        }
+        $romfsBin = Join-Path $g 'romfs_packed\romfs.bin'
+        $idxJson = Get-Content -LiteralPath (Join-Path $g 'romfs_packed\index.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        $byPath = @{}
+        foreach ($e in $idxJson.files) { $byPath[$e.path] = $e }
+        $baseKey = 'Orbitals/Content/Paks/Orbitals-Switch2.utoc'
+        if ($Manifest -and ((-not $byPath.ContainsKey($baseKey)) -or ((Get-SliceSha256 $romfsBin ([long]$byPath[$baseKey].offset) ([long]$byPath[$baseKey].size)) -ne $Manifest.game_utoc))) {
+            $res.State = 'wrong_version'
+            $res.DetailAr = "إصدار اللعبة ($portLabel) لا يطابق الإصدار المدعوم ($TargetGame). لم يتغير شيء."
+            $res.DetailEn = "Game version ($portLabel) does not match supported $TargetGame. Nothing will be changed."
+            return $res
+        }
+        $allSamePackage = $true
+        $conflictFile = $null
+        foreach ($n in $ModNames) {
+            $k = "Orbitals/Content/Paks/$n"
+            if ($byPath.ContainsKey($k)) {
+                $h = Get-SliceSha256 $romfsBin ([long]$byPath[$k].offset) ([long]$byPath[$k].size)
+                $isPackage = $Manifest -and ($h -eq $Manifest.files.$n)
+                $isOldOurs = $old -and ($old.files.$n -eq $h)
+                if (-not $isPackage -and -not $isOldOurs) { $conflictFile = $n; break }
+                if (-not $isPackage) { $allSamePackage = $false }
+            } else {
+                $allSamePackage = $false
+            }
+        }
+        if ($conflictFile) {
+            $res.State = 'conflict'
+            $res.DetailAr = "يوجد تعديل آخر يستخدم الملف ($conflictFile). أزله أولًا."
+            $res.DetailEn = "Another mod already uses ($conflictFile). Remove it first."
+            return $res
+        }
+        $res.CanInstall = $true
+        if ($res.HasRecord -and $allSamePackage) {
+            $res.State = 'installed'
+            $res.DetailAr = "التعريب مثبت ($portLabel — الإصدار $($res.InstalledVersion)) ومطابق لهذه الحزمة."
+            $res.DetailEn = "Arabic mod is installed ($portLabel — v$($res.InstalledVersion)) and up to date."
+        } elseif ($res.HasRecord) {
+            $res.State = 'upgrade'
+            $res.DetailAr = "تم رصد نسخة سابقة ($portLabel — $($res.InstalledVersion)). اضغط للتحديث."
+            $res.DetailEn = "An earlier build ($portLabel — v$($res.InstalledVersion)) is installed. Ready to update."
+        } else {
+            $res.State = 'ready'
+            $res.DetailAr = "تم اكتشاف $portLabel ($TargetGame). جاهز للدمج وإعادة ربط orbitals.exe (~15 ثانية)."
+            $res.DetailEn = "Detected $portLabel ($TargetGame). Ready to append mod and relink orbitals.exe (~15s)."
+        }
+        return $res
+    }
+
+    $data = if ($port -eq 'liftoff') { Join-Path $g 'Orbitals_data' } else { $g }
+    $dst = if ($port -eq 'liftoff') { Join-Path $data "romfs\$Rel" } else { Join-Path $g $Rel }
     $rec = Join-Path $data 'arabic_mod.json'
     $old = $null
     if (Test-Path -LiteralPath $rec) {
@@ -166,11 +292,11 @@ function Inspect-GameFolder([string]$InputDir, [switch]$SkipModHash) {
     }
 
     if ($Manifest) {
-        $utocPath = Join-Path $data "romfs\$Rel\Orbitals-Switch2.utoc"
+        $utocPath = Join-Path $dst 'Orbitals-Switch2.utoc'
         if ((Get-FileSha256 $utocPath) -ne $Manifest.game_utoc) {
             $res.State = 'wrong_version'
-            $res.DetailAr = "إصدار اللعبة لا يطابق الإصدار المدعوم ($TargetGame). لم يتغير شيء."
-            $res.DetailEn = "Game version does not match supported $TargetGame. Nothing will be changed."
+            $res.DetailAr = "إصدار اللعبة ($portLabel) لا يطابق الإصدار المدعوم ($TargetGame). لم يتغير شيء."
+            $res.DetailEn = "Game version ($portLabel) does not match supported $TargetGame. Nothing will be changed."
             return $res
         }
     }
@@ -203,16 +329,16 @@ function Inspect-GameFolder([string]$InputDir, [switch]$SkipModHash) {
     $res.CanInstall = $true
     if ($res.HasRecord -and $allSamePackage) {
         $res.State = 'installed'
-        $res.DetailAr = "التعريب مثبت بالفعل (الإصدار $($res.InstalledVersion)) ومطابق لهذه الحزمة."
-        $res.DetailEn = "Arabic mod is installed (v$($res.InstalledVersion)) and matches this package."
+        $res.DetailAr = "التعريب مثبت ($portLabel — الإصدار $($res.InstalledVersion)) ومطابق لهذه الحزمة."
+        $res.DetailEn = "Arabic mod is installed ($portLabel — v$($res.InstalledVersion)) and matches this package."
     } elseif ($res.HasRecord) {
         $res.State = 'upgrade'
-        $res.DetailAr = "تم رصد نسخة سابقة مثبتة ($($res.InstalledVersion)). اضغط للتحديث أو إعادة التثبيت."
-        $res.DetailEn = "An earlier build (v$($res.InstalledVersion)) is installed. Ready to update."
+        $res.DetailAr = "تم رصد نسخة سابقة مثبتة ($portLabel — $($res.InstalledVersion)). اضغط للتحديث."
+        $res.DetailEn = "An earlier build ($portLabel — v$($res.InstalledVersion)) is installed. Ready to update."
     } else {
         $res.State = 'ready'
-        $res.DetailAr = "تم التحقق من إصدار اللعبة ($TargetGame). جاهز للتثبيت."
-        $res.DetailEn = "Verified Orbitals $TargetGame. Ready to install."
+        $res.DetailAr = "تم اكتشاف $portLabel ($TargetGame). جاهز للتثبيت."
+        $res.DetailEn = "Detected $portLabel ($TargetGame). Ready to install."
     }
     return $res
 }
@@ -259,7 +385,7 @@ $Strings = @{
         LicensesBtn = 'التراخيص'
         OpenFolderBtn = 'فتح مجلد اللعبة'
         InfoTitle = 'ماذا يضيف المثبت؟'
-        InfoLine1 = '• يضيف ثلاثة ملفات _P فقط داخل Orbitals_data\romfs\Orbitals\Content\Paks دون تعديل الملفات الأصلية.'
+        InfoLine1 = '• يدعم Liftoff (إضافة 3 ملفات _P) و SteelTemple ORBIT (دمج في romfs.bin + إعادة ربط تلقائية).'
         InfoLine2 = '• يضيف «العربية» كلغة مستقلة مع واجهة RTL وشعار مدارات، وتبقى الإنجليزية كما هي.'
         InfoLine3 = '• اللغة الكورية غير متاحة ما دام التعريب مثبتًا.'
         WorkingInstall = 'جارٍ تثبيت التعريب والتحقق من البصمات…'
@@ -302,7 +428,7 @@ $Strings = @{
         LicensesBtn = 'Licenses'
         OpenFolderBtn = 'Open Game Folder'
         InfoTitle = 'What does this installer do?'
-        InfoLine1 = '• Adds 3 _P patch files under Orbitals_data\romfs\Orbitals\Content\Paks — original files are never edited.'
+        InfoLine1 = '• Supports Liftoff (3 _P files in romfs) & SteelTemple ORBIT (append to romfs.bin + auto-relink).'
         InfoLine2 = '• Adds العربية as a separate language with RTL menus and the Madarat title logo.'
         InfoLine3 = '• Korean is unavailable while the mod is installed.'
         WorkingInstall = 'Installing Arabic mod and verifying SHA-256 hashes…'

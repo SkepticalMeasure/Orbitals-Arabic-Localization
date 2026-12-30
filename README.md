@@ -1,8 +1,8 @@
 # تعريب Orbitals | Orbitals Arabic
 
-تعريب غير رسمي ومجاني للعبة **Orbitals** (الإصدار **1.0.5**) عبر **OrbitalsPCRecomp / Liftoff**، مع واجهة كاملة من اليمين إلى اليسار (RTL) وخطوط مخصّصة للقوائم والترجمة.
+تعريب غير رسمي ومجاني للعبة **Orbitals** (الإصدار **1.0.5**) عبر **Liftoff (OrbitalsPCRecomp)** و**SteelTemple ORBIT**، مع واجهة كاملة من اليمين إلى اليسار (RTL) وخطوط مخصّصة للقوائم والترجمة.
 
-Unofficial, free Arabic localization for **Orbitals (1.1.2)** running on **OrbitalsPCRecomp (Liftoff)**, featuring opt-in right-to-left (RTL) menus and split OFL Arabic typography.
+Unofficial, free Arabic localization for **Orbitals (1.0.5)** running on **Liftoff (OrbitalsPCRecomp)** and **SteelTemple ORBIT**, featuring opt-in right-to-left (RTL) menus and split OFL Arabic typography.
 
 ![Arabic title screen](docs/preview_title.jpg)
 
@@ -17,7 +17,7 @@ Unofficial, free Arabic localization for **Orbitals (1.1.2)** running on **Orbit
 - **اتجاه RTL انتقائي:** تُعكس القوائم والإعدادات والحوار والأهداف فقط، بينما تبقى مؤشرات التصويب والأشرطة ومخططات الأزرار وأذرع التحكم وشاشة اللعب المنقسمة بترتيبها الأصلي.
 - **شاشة عنوان معرّبة:** استبدال كلمة `ORBITALS` بشعار عربي أصلي **«مدارات»** فوق نفس النجمة الحمراء والشعار الياباني `オービタルズ` (جميع الطبقات الخمس: `T_UI_OrbitalsLogo` و`T_UI_Logo_Outline` و`T_UI_Logo_Outline_star` و`T_UI_Logo_Stroke` و`T_UI_Logo_Flat`).
 - **خطوط حرة مدمجة (SIL OFL 1.1):** **Changa** (800/600) للقوائم و**Scheherazade New** (Bold) للترجمة.
-- **مثبّت آمن:** يضيف ثلاثة ملفات `_P` فقط داخل `Orbitals_data\romfs\Orbitals\Content\Paks` (يعمل مع مشغّل Liftoff والتشغيل المباشر)، يتحقق من بصمة SHA-256، ويرفض التعديل عند اختلاف الإصدار أو تعارض مع مود آخر.
+- **مثبّت آمن وموحّد:** يدعم **Liftoff** (إضافة 3 ملفات `_P` في `Orbitals_data\romfs\Orbitals\Content\Paks`) و**SteelTemple ORBIT** (دمج في `romfs_packed\romfs.bin` + إعادة ربط تلقائية لـ `orbitals.exe`)، ويتحقق من بصمة SHA-256 ويرفض التعديل عند اختلاف الإصدار أو وجود تعارض.
 
 ![Subtitle font preview](docs/preview_fonts.jpg)
 
@@ -25,15 +25,15 @@ Unofficial, free Arabic localization for **Orbitals (1.1.2)** running on **Orbit
 
 | المنفذ / Port | الإصدار / Version | الحالة / Status |
 |---|---|---|
-| [`Dimi-Sama/OrbitalsPCRecomp`](https://github.com/Dimi-Sama/OrbitalsPCRecomp) (Liftoff) | **Orbitals 1.1.2** | مدعوم / Supported |
-| [`STS78721/ORBIT`](https://github.com/STS78721/ORBIT) | Orbitals 1.0.5 | غير مدعوم حاليًا / Not supported yet |
+| [`Dimi-Sama/OrbitalsPCRecomp`](https://github.com/Dimi-Sama/OrbitalsPCRecomp) (Liftoff) | **Orbitals 1.0.5** | مدعوم / Supported |
+| [`STS78721/ORBIT`](https://github.com/STS78721/ORBIT) (SteelTemple ORBIT 0.3.0+) | **Orbitals 1.0.5** | مدعوم / Supported |
 
 ## التثبيت والإزالة
 
 <div dir="rtl">
 
 1. أغلق اللعبة.
-2. فك ضغط ملف `Orbitals-Arabic-1.0.zip` بالكامل إلى مجلد أولًا، ثم شغّل `Orbitals-Arabic-Installer.bat` (واجهة رسومية، موصى به) واختر المجلد الذي يحتوي على `Orbitals.exe` (أو اسحب مجلد اللعبة وأفلته داخل النافذة). يتوفر أيضًا `Install-Arabic.bat` كبديل سريع.
+2. شغّل **`Orbitals-Arabic-1.0-Setup.exe`** مباشرةً (ملف واحد جاهز)، **أو** فك ضغط ملف `Orbitals-Arabic-1.0.zip` بالكامل إلى مجلد أولًا ثم شغّل `Orbitals-Arabic-Installer.bat`، واختر مجلد اللعبة (**Liftoff** أو **ORBIT** أو مجلد `romfs`). يتوفر أيضًا `Install-Arabic.bat` كبديل سريع.
 3. داخل اللعبة: الإعدادات ← اللغة ← النص ← «العربية».
 4. للإزالة: اضغط **إزالة التعريب** من الواجهة أو شغّل `Uninstall-Arabic.bat`.
 
@@ -43,9 +43,9 @@ Unofficial, free Arabic localization for **Orbitals (1.1.2)** running on **Orbit
 
 ## البناء من المصدر | Building from Source
 
-لا يحتوي المستودع على أي ملفات أصلية من اللعبة. يلزمك نسختك الخاصة من **Orbitals 1.1.2** عبر OrbitalsPCRecomp وبايثون 3.
+لا يحتوي المستودع على أي ملفات أصلية من اللعبة. يلزمك نسختك الخاصة من **Orbitals 1.0.5** عبر OrbitalsPCRecomp وبايثون 3.
 
-No game assets are included. You need your own copy of **Orbitals 1.1.2** (via OrbitalsPCRecomp) and Python 3.
+No game assets are included. You need your own copy of **Orbitals 1.0.5** (via OrbitalsPCRecomp) and Python 3.
 
 ```powershell
 pip install -r requirements.txt
