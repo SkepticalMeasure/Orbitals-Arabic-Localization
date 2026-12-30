@@ -1,0 +1,27 @@
+# Local data, saves, extracted game assets, and scratch outputs
+backup/
+build/
+work/
+testrun/
+release/
+tr/
+
+# Compiled binaries and game package formats
+*.pak
+*.ucas
+*.utoc
+*.ufont
+*.uasset
+*.umap
+*.locres
+*.locmeta
+*.dll
+*.lib
+*.exe
+*.bin
+tools/dev/fakepad/cache/
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo

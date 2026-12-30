@@ -1,0 +1,36 @@
+EE53654F42F52DA438CA49B7783A4C3E	BP_ArcadeRadio	NEXT CHANNEL	القناة التالية
+366DA44649FA700D98E736A06374E998	BP_CoPilotButton	Steer ship	قُد السفينة
+706C88F145FA873E5A7788B8B2A858CB	BP_MoleEnabledInteractButton	Press Button	اضغط الزر
+6326D4ED41A938DF96731AAF014509E9	BP_PilotButton	Steer ship	قُد السفينة
+89AD3D3547B1BB96897AAF9378959D4A	BP_PlayerShipCore	Repair Core	أصلح النواة
+B9E4C7FF4EF027026CF6ECBC506F652E	BP_SettlementButton	Press Button	اضغط الزر
+D8A176D34DFB2E8CB24A2BAD5034E316	BP_ShipDoor_Inside	Go Outsideee!	اخرج إلى الفضاء!
+DDCE24A24218FA628AEBA0A504100A64	BP_ShipDoor_Outside	Go inside	ادخل
+C5A7457D449E6A41D475DFB08F849898	LV_AsteroidFields_PushCannonHulk_Drone_LD	Collect the upgrade for your turret	اجمع ترقية مدفعك
+ECEB298A4472EEAC32A3DE85C6F24C69	LV_DMC_HulkGravity_Tunnel01_LD	Find the Reactor Cassette	ابحث عن كاسيت المفاعل
+A19B0ED7495F8059537F0DA79F3DA710	LV_ShipGraveyard_Factory_LD_Lilja	Find the Engine	ابحث عن المحرك
+5629955C44E0F5E93B7A6491E4BD4694	OrbitalsPlayerController	Player {PlayerName} accepted your invitation!	قبل اللاعب {PlayerName} دعوتك!
+65327FF44D5E2EA1B6F21CBDBF238BC0	OrbitalsPlayerController	Received session invite from ({0})	وصلتك دعوة إلى جلسة من ({0})
+7435147D41AA19C08CE015B57E1E90E0	WBP_Boddy_Spawn	dispence	إخراج
+7B9893454D1DB23BF64FD9B1E6AEF22F	WBP_DodgeButtonIndicator	hold	اضغط مطولًا
+1643111C4DDD7BAB010ABB8DD5BD9251	WBP_FrontEndNetwork	ONLINE LOBBY	ردهة الإنترنت
+42DFFB3844D1BFDF289B549D1E8CE364	WBP_FrontEndNetwork	There are {0} friend(s) registered!	عدد الأصدقاء المسجلين: {0}
+9C36DF6846BA8DB5C184898D202C4730	WBP_FrontEnd_SessionWidget	In game	داخل اللعبة
+2F278D6345F7C1BBC21F80BA499F583C	WBP_FrontEnd_SessionWidget	Offline	غير متصل
+7466E5C3447D8FC40FAD44993C7C39C6	WBP_PunchBagCountdown	GO!	انطلق!
+B94479C54B640364FE3403AC2024829C	WBP_ShipAbilities	Dodge	تفادَ
+3768078D4700228982C85D9F98CDF66B	WBP_ShipAbilities	EMP	صاروخ الرعد
+5FC44B4646D014692AD1ABA27FC1E4B4	WBP_ShipAbilities	Light Cannon	المدفع الخفيف
+C6459A684DBF70A61A7A99A3BFFD5F18	WBP_ShipAbilities	Push Cannon	مدفع الدفع
+21B630274D12EAEF6F2821BCB4CB4421	WBP_ShipAbilities	Tractor Beam	شعاع الجذب
+7F910BA444EAE7BE7A0A65A73FF0E043	WBP_TagTimer	Hunt!	طارد!
+6752C0064666E59A062F429581A49B3C	WBP_TagTimer	Hunt!	طارد!
+9C3C2F1B4DCA29FCB39DB883ACB9640A	WBP_TagTimer	Laser Tag starting in...	تبدأ مطاردة الليزر بعد...
+BB33E22C4C303C743F4706BA836FBDC5	WBP_TagTimer	Points: 	النقاط: 
+744ED84740F49B82FAC0888E83857FDE	WBP_TagTimer	Run!	اهرب!
+81A679444D10AA5B9FCCB1966C836FF0	WBP_TagTimer	Tag Timer	مؤقت المطاردة
+1C30055C435C8C0E66CFBAA44D94929E	WBP_TagTimer	Winner!	فوز!
+8B437C6D4AC80A67DE4B73993CF3146C	WBP_TargetReticle	TargetLocked	رُصد الهدف
+88AA1CB748532265F7237AADC5AFA77B	WBP_TargetReticle	target locked	رُصد الهدف
+A86BF36043AAB39EF6C755A3E7161AD3	WBP_ThunderMissileButtonIndicator	hold	اضغط مطولًا
+8D80D2A5463DFF3547F32DB2F3E73934	WBP_UI_AreaArrivalTitle	THE ASTEROID FIELDS	حقول الكويكبات
