@@ -1,6 +1,6 @@
 # تعريب Orbitals | Orbitals Arabic
 
-تعريب غير رسمي ومجاني للعبة **Orbitals** (الإصدار **1.1.2**) عبر **OrbitalsPCRecomp / Liftoff**، مع واجهة كاملة من اليمين إلى اليسار (RTL) وخطوط مخصّصة للقوائم والترجمة.
+تعريب غير رسمي ومجاني للعبة **Orbitals** (الإصدار **1.0.5**) عبر **OrbitalsPCRecomp / Liftoff**، مع واجهة كاملة من اليمين إلى اليسار (RTL) وخطوط مخصّصة للقوائم والترجمة.
 
 Unofficial, free Arabic localization for **Orbitals (1.1.2)** running on **OrbitalsPCRecomp (Liftoff)**, featuring opt-in right-to-left (RTL) menus and split OFL Arabic typography.
 
