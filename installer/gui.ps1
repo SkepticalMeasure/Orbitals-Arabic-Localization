@@ -67,7 +67,7 @@ function Test-OrbitDir([string]$Dir) {
     try {
         $packed = Join-Path $Dir 'romfs_packed'
         $hasPacked = (Test-Path -LiteralPath (Join-Path $packed 'romfs.bin')) -and (Test-Path -LiteralPath (Join-Path $packed 'index.json'))
-        $hasApp = (Test-Path -LiteralPath (Join-Path $Dir 'orbitals.exe')) -or (Test-Path -LiteralPath (Join-Path $Dir 'tools\build_game.py'))
+        $hasApp = (Test-Path -LiteralPath (Join-Path $Dir 'orbitals.exe')) -or (Test-Path -LiteralPath (Join-Path $Dir 'bin\st-recomp.exe')) -or (Test-Path -LiteralPath (Join-Path $Dir 'tools\build_game.py'))
         return ($hasPacked -and $hasApp)
     } catch { return $false }
 }

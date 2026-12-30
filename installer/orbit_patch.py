@@ -124,6 +124,25 @@ def _update_runtime_stamp(build_out, exe_size):
 
 def _build_game_cmd(paths):
     root = paths['root']
+    sr = root / 'bin' / 'st-recomp.exe'
+    if sr.is_file():
+        cmd = [
+            str(sr), 'build',
+            '--gen-dir', str(paths['gen_dir']),
+            '--out', str(paths['build_out']),
+            '--exefs', str(paths['exefs']),
+            '--romfs', str(paths['packed']),
+            '--profile', str(paths['profile']),
+            '--expected', str(root / 'tools' / 'data' / 'expected-orbitals105.json'),
+            '--runtime', str(root / 'runtime'),
+            '--runtime-lib', str(root / 'runtime' / 'liborbitalsrt.a'),
+            '--toolchain', str(root / 'llvm'),
+            '--deps', str(root / 'runtime' / 'deps'),
+            '--bin', str(root / 'bin'),
+            '--ninja', str(root / 'bin' / 'ninja.exe'),
+        ]
+        return cmd
+
     cmd = [
         sys.executable,
         str(root / 'tools' / 'build_game.py'),
@@ -238,13 +257,13 @@ def cmd_install(paths, mod_dir, manifest):
                     6,
                 )
 
-    build_game = root / 'tools' / 'build_game.py'
+    has_builder = (root / 'bin' / 'st-recomp.exe').is_file() or (root / 'tools' / 'build_game.py').is_file()
     layout_json = paths['gen_dir'] / 'layout.json'
     has_rt = (root / 'runtime' / 'liborbitalsrt.a').is_file() or (root / 'runtime' / 'romfs.c').is_file()
-    if not (build_game.is_file() and layout_json.is_file() and has_rt):
+    if not (has_builder and layout_json.is_file() and has_rt):
         return _fail(
             'أدوات البناء في مجلد ORBIT غير مكتملة. افتح OrbitalsLauncher وأكمل الإعداد أولًا.',
-            'ORBIT build tools are incomplete (tools/build_game.py or work/generated/orbitals105 missing). Run OrbitalsLauncher setup first.',
+            'ORBIT build tools are incomplete (bin/st-recomp.exe or tools/build_game.py or work/generated/orbitals105 missing). Run OrbitalsLauncher setup first.',
             9,
         )
 

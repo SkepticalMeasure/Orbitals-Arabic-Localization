@@ -15,7 +15,7 @@ function Test-Orbit($d){
     if(-not $d){return $false}
     $packed=Join-Path $d 'romfs_packed'
     $hasPacked=(Test-Path -LiteralPath (Join-Path $packed 'romfs.bin')) -and (Test-Path -LiteralPath (Join-Path $packed 'index.json'))
-    $hasApp=(Test-Path -LiteralPath (Join-Path $d 'orbitals.exe')) -or (Test-Path -LiteralPath (Join-Path $d 'tools\build_game.py'))
+    $hasApp=(Test-Path -LiteralPath (Join-Path $d 'orbitals.exe')) -or (Test-Path -LiteralPath (Join-Path $d 'bin\st-recomp.exe')) -or (Test-Path -LiteralPath (Join-Path $d 'tools\build_game.py'))
     return ($hasPacked -and $hasApp)
 }
 function Test-Loose($d){$d -and (Test-Path -LiteralPath (Join-Path $d "$Rel\Orbitals-Switch2.utoc"))}

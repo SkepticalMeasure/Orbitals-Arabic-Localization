@@ -19,8 +19,9 @@
   - `python -B -X utf8 tools/make_exe.py` (→ `release/Orbitals-Arabic-1.0-Setup.exe`)
   - `bash tools/test_installer.sh Orbitals-Arabic-1.0`
 - **Compatibility:** Targets *Orbitals* **1.0.5** (`UE ProjectVersion 1.1.2.0`) on both **`Dimi-Sama/OrbitalsPCRecomp`** (Liftoff) and **`STS78721/ORBIT`** (0.3.0+).
+  - **Live `STS78721/ORBIT` `0.3.0` test:** Downloaded, verified, and built clean vanilla ORBIT `0.3.0` (`G:\Games\Orbitals\ORBIT-0.3.0`, Pure-Rust `bin/st-recomp.exe`). Upgraded `installer/orbit_patch.py`, `installer/core.ps1`, and `installer/gui.ps1` to drive `bin/st-recomp.exe build` natively (fallback to `tools/build_game.py`). Live install completed in **`29.2s`** (10.6 GB `romfs.bin` append + Ninja relink), live boot mounted all **`57`** files (`54` base + `3` `_P`, SHA-256 ok), and live uninstall restored exact vanilla state in **`2.3s`**. Both modded and vanilla ORBIT `0.3.0` hit the same upstream `st-recomp` crash (`FATAL: rt_dispatch: no function at guest pc 0x700473b080` at frame 600).
 - **Release artifacts (`v1.0`):**
-  - `Orbitals-Arabic-1.0-Setup.exe`: `3,341,312` B, SHA-256 `fc557ea8aed9494e6a085b1425f76ceea8fa06fb1cd3e8d2e86b67e67e01f211`
-  - `Orbitals-Arabic-1.0.zip`: `3,294,146` B, SHA-256 `7b0e83ac376b5045e624af9ea5e142aeb9765ae934c20051faf17acd48416923`
-- **Not verified:** Live boot inside an installed `STS78721/ORBIT` folder (verified against synthetic ORBIT tree matching `runtime/romfs.c` and `OrbitalsLauncher.py`). See `docs/TEST_REPORT.md`.
+  - `Orbitals-Arabic-1.0-Setup.exe`: `3,381,248` B, SHA-256 `c3eb9d0446b7a695033b5b7682e0e0ae6e855f4cf4892996bff4f862f50f573a`
+  - `Orbitals-Arabic-1.0.zip`: `3,334,146` B, SHA-256 `81c85de0b476e7a5c53bd3c62e0858cc82275ef17313380626684c4f0e00cb8b`
+- **Not verified:** In-game rendering inside ORBIT past frame 600 (blocked by upstream ORBIT `0.3.0` `main+0x473b080` dispatch crash on both modded and vanilla builds). See `docs/TEST_REPORT.md`.
 - **Owner decides:** Test on a live ORBIT 0.3.0 install if available, and add a credit line if desired.
